@@ -10,8 +10,7 @@ theorem OMA.solution : type_of% @Mathoverflow75792.complexity_three_pow := by
   refine (Reachable.pow 3 n (by decide) hn).complexity_eq fun k hk hr => ?_
   have one (y B : ℕ) (h : (y + 1) ^ 3 ≤ B * 3) : (y + 2) ^ 3 ≤ B * 9 := by
     rcases y with _ | _ | y <;> first | omega | nlinarith [Nat.zero_le (y ^ 3), Nat.zero_le (y ^ 2)]
-  have key : ∀ {m k}, Reachable m k → m ^ 3 ≤ 3 ^ k := by
-    intro m k h
+  have key {m k} (h : Reachable m k) : m ^ 3 ≤ 3 ^ k := by
     induction h with
     | one => decide
     | mul _ _ h1 h2 => rw [mul_pow, pow_add]; exact Nat.mul_le_mul h1 h2
@@ -27,5 +26,8 @@ theorem OMA.solution : type_of% @Mathoverflow75792.complexity_three_pow := by
       · nlinarith [one y B h2]
       rcases y with _ | y
       · nlinarith [one _ A h1]
-      nlinarith [Nat.mul_le_mul h1 h2, Nat.pow_le_pow_left (show x + 1 + 1 + (y + 1 + 1) ≤ (x + 1 + 1) * (y + 1 + 1) by nlinarith) 3]
-  exact absurd (key hr) (by rw [← pow_mul]; exact not_le.2 (Nat.pow_lt_pow_right (by decide) (by omega)))
+      nlinarith [Nat.mul_le_mul h1 h2,
+        show (x + y + 4)^3 ≤ (x + 2)^3 * (y + 2)^3 by ring_nf; omega]
+  have := key hr
+  rw [← pow_mul, Nat.pow_le_pow_iff_right (by decide)] at this
+  omega
