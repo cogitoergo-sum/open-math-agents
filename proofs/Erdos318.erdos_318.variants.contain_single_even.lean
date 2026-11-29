@@ -23,14 +23,11 @@ theorem OMA.solution : type_of% @Erdos318.erdos_318.variants.contain_single_even
     by_contra heS
     exact (sum_pos (fun n hn => by
       simp [f, ne_of_mem_of_not_mem hn heS, Nat.pos_of_ne_zero (hsA hn).2]) hS).ne' hs'
-  let T := S.erase e
-  have hg : ∑ n ∈ T, f n / n = ∑ n ∈ T, (1 / n : ℚ) :=
-    sum_congr rfl fun _ hn => by simp [f, (mem_erase.1 hn).1]
-  rw [← add_sum_erase _ _ hm, show f e = -1 from if_pos rfl, neg_div, hg] at hs'
-  have hT : (∑ n ∈ T, (1 / n : ℚ)) = 1 / e := by linarith
+  have hT : (1 / e : ℚ) = ∑ n ∈ S.erase e, (1 / n : ℚ) := by
+    simpa [f, ite_div, sum_ite, filter_eq', filter_ne', hm, neg_div, neg_add_eq_zero] using hs'
   have den (n : ℕ) (hn : n ≠ 0) : (1 / n : ℚ).den = n := by simp [one_div, hn]
-  have hd := Rat.den_sum_dvd_prod_den T fun n => (1 / n : ℚ)
-  rw [hT, den _ hAe.2] at hd
+  have hd := Rat.den_sum_dvd_prod_den (S.erase e) fun n => (1 / n : ℚ)
+  rw [← hT, den _ hAe.2] at hd
   obtain ⟨n, hn, h₂⟩ := (Nat.prime_two.prime.dvd_finsetProd_iff _).1 ((even_iff_two_dvd.1 hE).trans hd)
   have hnA := hsA (mem_of_mem_erase hn)
   rw [den _ hnA.2] at h₂
